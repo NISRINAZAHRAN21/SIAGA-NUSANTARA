@@ -1,0 +1,17 @@
+{
+  "name": "Siaga Nusantara",
+  "short_name": "Siaga",
+  "description": "Pantau informasi bencana dan pelajari mitigasi.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#F5F2EC",
+  "theme_color": "#335749",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

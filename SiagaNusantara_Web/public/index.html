@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#335749">
+  <meta name="description" content="Siaga Nusantara — pemantauan informasi bencana, cuaca, mitigasi, dan kontak darurat Indonesia.">
+  <title>Siaga Nusantara — Pantau Risiko, Siapkan Diri</title>
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/styles.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#beranda" aria-label="Siaga Nusantara, kembali ke beranda">
+      <span class="brand-mark" aria-hidden="true">
+        <svg viewBox="0 0 48 48">
+          <path d="M24 3 42 10v13c0 11-7.2 18.2-18 22C13.2 41.2 6 34 6 23V10L24 3Z" fill="none" stroke="currentColor" stroke-width="2.6"/>
+          <path d="M11 25h8l4-10 5 18 4-8h5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </span>
+      <span class="brand-copy">
+        <strong>SIAGA NUSANTARA</strong>
+        <small>PANTAU RISIKO · SIAPKAN DIRI</small>
+      </span>
+    </a>
+
+    <nav class="main-nav" aria-label="Navigasi utama">
+      <a href="#pantauan">Pantauan</a>
+      <a href="#riwayat">Riwayat</a>
+      <a href="#mitigasi">Mitigasi</a>
+      <a href="#kontak">Kontak darurat</a>
+    </nav>
+
+    <div class="header-actions">
+      <span class="location-pill"><span class="status-dot"></span><span id="locationLabel">Jakarta · lokasi contoh</span></span>
+      <button class="icon-button" id="locateBtn" type="button" title="Gunakan lokasi GPS" aria-label="Gunakan lokasi GPS">⌖</button>
+      <button class="header-notify" id="notifyBtn" type="button">Aktifkan notifikasi</button>
+    </div>
+  </header>
+
+  <main id="beranda" class="page-wrap">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow light">PUSAT INFORMASI BENCANA INDONESIA</p>
+        <h1>Kenali risikonya.<br><em>Siapkan langkahnya.</em></h1>
+        <p class="hero-description">Pantau informasi gempa, kondisi cuaca, peringatan dini, dan panduan keselamatan dari satu tempat.</p>
+        <div class="hero-actions">
+          <a class="button button-light" href="#pantauan">Lihat pantauan <span aria-hidden="true">↗</span></a>
+          <a class="button button-outline" href="#mitigasi">Pelajari mitigasi</a>
+        </div>
+      </div>
+      <div class="hero-aside">
+        <div class="hero-orbit orbit-one"></div>
+        <div class="hero-orbit orbit-two"></div>
+        <div class="hero-emblem">
+          <span class="emblem-line"></span>
+          <span class="emblem-text">SIAGA<br><b>24/7</b></span>
+        </div>
+        <div class="hero-note">
+          <span class="note-kicker">PRINSIP UTAMA</span>
+          <strong>Informasi yang tepat membantu keputusan yang lebih cepat.</strong>
+        </div>
+      </div>
+      <div class="hero-bottom">
+        <span>INFORMASI PUBLIK</span>
+        <span>SUMBER RESMI & TERBUKA</span>
+        <span id="lastUpdated">Menyiapkan data…</span>
+      </div>
+    </section>
+
+    <section class="section-block" id="pantauan">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PANTAUAN TERKINI</p>
+          <h2>Kondisi dan peringatan</h2>
+          <p class="section-intro">Data diperbarui dari sumber terbuka. Jika data gagal dimuat, status tidak boleh dianggap aman.</p>
+        </div>
+        <button class="button button-secondary" id="refreshBtn" type="button"><span aria-hidden="true">↻</span> Perbarui data</button>
+      </div>
+
+      <div class="dashboard-grid">
+        <article class="panel quake-panel">
+          <div class="panel-topline">
+            <span class="panel-label">GEMPA TERBARU · BMKG</span>
+            <span class="live-label"><i></i> DATA TERBUKA</span>
+          </div>
+          <div id="quakeLatest" class="loading-state" aria-live="polite">Mengambil data gempa…</div>
+          <div class="panel-foot"><a href="https://data.bmkg.go.id/gempabumi/" target="_blank" rel="noopener">Sumber data BMKG ↗</a></div>
+        </article>
+
+        <article class="panel weather-panel">
+          <div class="panel-topline">
+            <span class="panel-label">CUACA DI LOKASI</span>
+            <span class="muted-tag">MODEL CUACA</span>
+          </div>
+          <div id="weatherNow" class="loading-state" aria-live="polite">Mengambil data cuaca…</div>
+          <div class="weather-meta"><span id="weatherLocation">Jakarta · lokasi contoh</span><span id="weatherTime">—</span></div>
+          <div class="panel-foot"><a href="https://open-meteo.com/" target="_blank" rel="noopener">Sumber model Open-Meteo ↗</a></div>
+        </article>
+
+        <article class="panel forecast-panel">
+          <div class="panel-topline">
+            <span class="panel-label">PRAKIRAAN 3 HARI</span>
+            <span class="muted-tag">PERKIRAAN</span>
+          </div>
+          <div id="forecastList" class="forecast-list">
+            <p class="loading-state">Menyiapkan prakiraan…</p>
+          </div>
+          <div class="panel-foot"><span>Prakiraan model, bukan pengamatan langsung.</span></div>
+        </article>
+
+        <article class="panel alert-panel">
+          <div class="panel-topline">
+            <span class="panel-label">PERINGATAN DINI CUACA · BMKG</span>
+            <span class="alert-count" id="alertCount">—</span>
+          </div>
+          <div class="alert-filter">
+            <label for="provinceFilter">Saring berdasarkan provinsi/kata wilayah</label>
+            <input id="provinceFilter" type="text" value="DKI Jakarta" placeholder="Contoh: Jawa Barat">
+          </div>
+          <div id="weatherAlerts" class="alert-list" aria-live="polite">
+            <p class="loading-state">Memuat peringatan BMKG…</p>
+          </div>
+          <div class="panel-foot"><a href="https://data.bmkg.go.id/peringatan-dini-cuaca/" target="_blank" rel="noopener">Sumber peringatan BMKG ↗</a></div>
+        </article>
+      </div>
+
+      <div class="notice-strip">
+        <span class="notice-icon">!</span>
+        <p><strong>Catatan keselamatan:</strong> informasi di situs ini bukan pengganti arahan petugas. Untuk keadaan darurat, segera hubungi layanan resmi dan ikuti instruksi pemerintah setempat.</p>
+      </div>
+    </section>
+
+    <section class="section-block history-section" id="riwayat">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">CATATAN KEJADIAN</p>
+          <h2>Bencana besar dalam sejarah Indonesia</h2>
+          <p class="section-intro">Contoh kejadian gempa besar dan dampaknya. Daftar ini bukan peringkat mutlak seluruh bencana.</p>
+        </div>
+        <span class="section-side-note">MAGNITUDO ≠ TINGKAT KERUSAKAN</span>
+      </div>
+      <div class="history-grid" id="historyGrid">
+        <article class="history-card">
+          <span class="history-year">2004</span><h3>Sumatra–Andaman</h3><strong>9,1 Mw</strong><p>Gempa besar yang memicu tsunami Samudra Hindia.</p>
+        </article>
+        <article class="history-card">
+          <span class="history-year">2005</span><h3>Nias–Simeulue</h3><strong>8,6 Mw</strong><p>Gempa besar di lepas pantai barat Sumatra.</p>
+        </article>
+        <article class="history-card">
+          <span class="history-year">2009</span><h3>Padang</h3><strong>7,6 Mw</strong><p>Gempa kuat yang menyebabkan kerusakan luas di Sumatra Barat.</p>
+        </article>
+        <article class="history-card history-card-featured">
+          <span class="history-year">2018</span><h3>Palu–Donggala</h3><strong>7,5 Mw</strong><p>Gempa, tsunami, dan likuefaksi di Sulawesi Tengah.</p>
+        </article>
+        <article class="history-card">
+          <span class="history-year">2018</span><h3>Lombok</h3><strong>6,9 Mw</strong><p>Rangkaian gempa merusak di Pulau Lombok.</p>
+        </article>
+        <article class="history-card">
+          <span class="history-year">2021</span><h3>Mamuju–Majene</h3><strong>6,2 Mw</strong><p>Gempa merusak di Sulawesi Barat.</p>
+        </article>
+        <article class="history-card">
+          <span class="history-year">2022</span><h3>Cianjur</h3><strong>5,6 Mw</strong><p>Gempa dangkal yang menimbulkan kerusakan berat di Jawa Barat.</p>
+        </article>
+      </div>
+      <div class="scale-explainer">
+        <div>
+          <p class="eyebrow">MEMBACA SKALA</p>
+          <h3>Magnitudo dan intensitas bukan hal yang sama.</h3>
+        </div>
+        <p><strong>Magnitudo (Mw)</strong> menggambarkan ukuran/kekuatan sumber gempa. <strong>Intensitas (MMI)</strong> menggambarkan tingkat guncangan dan dampak yang dirasakan di lokasi tertentu. Kerusakan juga dipengaruhi kedalaman, jarak, kondisi tanah, kualitas bangunan, dan kesiapan masyarakat.</p>
+      </div>
+      <p class="source-note">Referensi contoh sejarah: <a href="https://earthquake.usgs.gov/earthquakes/eventpage/official20041226005853450_30/executive" target="_blank" rel="noopener">USGS Aceh 2004</a>, <a href="https://earthquake.usgs.gov/earthquakes/eventpage/us1000h3p4/executive" target="_blank" rel="noopener">USGS Palu 2018</a>, <a href="https://www.ngdc.noaa.gov/hazard/28sep2018.html" target="_blank" rel="noopener">NOAA Palu 2018</a>, dan <a href="https://www.usgs.gov/publications/relocated-aftershocks-and-background-seismicity-eastern-indonesia-shed-light-2018" target="_blank" rel="noopener">USGS Lombok 2018</a>.</p>
+    </section>
+
+    <section class="section-block mitigation-section" id="mitigasi">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">EDUKASI KESELAMATAN</p>
+          <h2>Kenali langkah mitigasi</h2>
+          <p class="section-intro">Persiapan sebelum kejadian dapat mengurangi risiko dan membantu kita mengambil tindakan yang tepat.</p>
+        </div>
+      </div>
+      <div class="guide-grid">
+        <article class="guide-card"><span class="guide-number">01</span><span class="guide-symbol">⌁</span><h3>Gempa bumi</h3><p>Jatuhkan badan, lindungi kepala dan leher, berlindung di bawah meja yang kokoh, lalu bertahan sampai guncangan berhenti.</p><a href="https://www.bmkg.go.id/gempabumi/mitigasi/edukasi-gempabumi-tsunami" target="_blank" rel="noopener">Panduan BMKG ↗</a></article>
+        <article class="guide-card"><span class="guide-number">02</span><span class="guide-symbol">≈</span><h3>Banjir</h3><p>Matikan listrik dari sumber yang aman, pindahkan dokumen dan barang penting ke tempat tinggi, dan evakuasi sesuai arahan petugas.</p><a href="https://www.bnpb.go.id/" target="_blank" rel="noopener">Panduan BNPB ↗</a></article>
+        <article class="guide-card"><span class="guide-number">03</span><span class="guide-symbol">↗</span><h3>Tsunami</h3><p>Setelah gempa kuat atau lama di pesisir, segera menjauh dari pantai menuju tempat tinggi tanpa menunggu sirene.</p><a href="https://www.bmkg.go.id/" target="_blank" rel="noopener">Informasi BMKG ↗</a></article>
+        <article class="guide-card"><span class="guide-number">04</span><span class="guide-symbol">△</span><h3>Erupsi gunung api</h3><p>Ikuti radius bahaya resmi, gunakan masker dan pelindung mata saat hujan abu, serta jauhi lembah dan alur sungai.</p><a href="https://magma.esdm.go.id/" target="_blank" rel="noopener">Pantau MAGMA ↗</a></article>
+        <article class="guide-card"><span class="guide-number">05</span><span class="guide-symbol">⌁</span><h3>Longsor</h3><p>Waspadai retakan tanah, pohon atau tiang miring, dan aliran air yang berubah. Segera menjauh dari lereng yang bergerak.</p><a href="https://www.bnpb.go.id/" target="_blank" rel="noopener">Panduan BNPB ↗</a></article>
+        <article class="guide-card"><span class="guide-number">06</span><span class="guide-symbol">✳</span><h3>Cuaca ekstrem</h3><p>Hindari berteduh di bawah pohon atau papan reklame, jauhi kabel listrik, dan tunda perjalanan jika kondisi berbahaya.</p><a href="https://www.bmkg.go.id/" target="_blank" rel="noopener">Peringatan BMKG ↗</a></article>
+      </div>
+
+      <div class="preparedness-row">
+        <div class="preparedness-copy">
+          <p class="eyebrow light">SIAP SEBELUM TERJADI</p>
+          <h3>Siapkan tas siaga bencana.</h3>
+          <p>Simpan perlengkapan penting di tempat yang mudah dijangkau. Sesuaikan isi tas dengan kebutuhan keluarga.</p>
+        </div>
+        <div class="checklist" id="kitChecklist">
+          <label><input type="checkbox" data-kit="air"> Air minum dan makanan tahan lama</label>
+          <label><input type="checkbox" data-kit="obat"> Obat pribadi dan kotak P3K</label>
+          <label><input type="checkbox" data-kit="dokumen"> Salinan dokumen penting</label>
+          <label><input type="checkbox" data-kit="lampu"> Senter dan baterai cadangan</label>
+          <label><input type="checkbox" data-kit="daya"> Power bank dan kabel pengisi daya</label>
+          <label><input type="checkbox" data-kit="pakaian"> Pakaian, masker, dan perlengkapan kebersihan</label>
+          <p class="check-progress" id="kitProgress">0 dari 6 perlengkapan ditandai</p>
+        </div>
+      </div>
+
+      <div class="alert-levels">
+        <div class="level-copy">
+          <p class="eyebrow">MEMAHAMI STATUS</p>
+          <h3>Siaga 1 dan Siaga 2 itu apa?</h3>
+          <p>Istilah Siaga 1–4 sering digunakan dalam pemantauan banjir di DKI Jakarta. Ini bukan skala universal untuk semua jenis bencana.</p>
+        </div>
+        <div class="level-list">
+          <div class="level-item level-one"><span>1</span><div><strong>Siaga 1 · Awas</strong><p>Status tertinggi dalam sistem siaga banjir. Ikuti instruksi evakuasi dan petugas.</p></div></div>
+          <div class="level-item level-two"><span>2</span><div><strong>Siaga 2 · Siaga</strong><p>Ancaman meningkat. Persiapkan evakuasi dan pantau informasi resmi.</p></div></div>
+          <div class="level-item level-three"><span>3</span><div><strong>Siaga 3 · Waspada</strong><p>Pantau tinggi muka air dan informasi BPBD.</p></div></div>
+          <div class="level-item level-four"><span>4</span><div><strong>Siaga 4 · Normal</strong><p>Kondisi pemantauan normal, tetapi kesiapsiagaan tetap diperlukan.</p></div></div>
+        </div>
+      </div>
+      <div class="volcano-note"><strong>Catatan gunung api:</strong> status gunung api memakai Level I (Normal), Level II (Waspada), Level III (Siaga), dan Level IV (Awas). Pantau status resmi melalui <a href="https://magma.esdm.go.id/" target="_blank" rel="noopener">MAGMA Indonesia ↗</a>.</div>
+    </section>
+
+    <section class="section-block emergency-section" id="kontak">
+      <div class="emergency-heading">
+        <div>
+          <p class="eyebrow light">BANTUAN SAAT DARURAT</p>
+          <h2>Hubungi petugas yang tepat.</h2>
+          <p>Gunakan nomor ini hanya untuk keadaan darurat. Jelaskan lokasi, jenis kejadian, jumlah korban, dan kondisi yang terlihat.</p>
+        </div>
+        <a class="emergency-main-call" href="tel:112"><span>CALL CENTER DARURAT</span><strong>112</strong><small>Jika layanan tersedia di wilayah Anda</small></a>
+      </div>
+      <div class="contact-grid">
+        <a class="contact-card" href="tel:113"><span class="contact-icon">✳</span><span><strong>Pemadam Kebakaran</strong><small>Kebakaran dan penyelamatan</small></span><b>113 ↗</b></a>
+        <a class="contact-card" href="tel:115"><span class="contact-icon">⌁</span><span><strong>Basarnas / SAR</strong><small>Pencarian dan pertolongan</small></span><b>115 ↗</b></a>
+        <a class="contact-card" href="tel:119"><span class="contact-icon">+</span><span><strong>Ambulans / Medis</strong><small>Kegawatdaruratan medis</small></span><b>119 ↗</b></a>
+        <a class="contact-card" href="tel:110"><span class="contact-icon">◈</span><span><strong>Kepolisian</strong><small>Keamanan dan bantuan polisi</small></span><b>110 ↗</b></a>
+        <a class="contact-card" href="tel:117"><span class="contact-icon">⌂</span><span><strong>BNPB</strong><small>Informasi penanggulangan bencana</small></span><b>117 ↗</b></a>
+        <a class="contact-card" href="tel:0216344579"><span class="contact-icon">✳</span><span><strong>Damkar DKI Jakarta</strong><small>Call center kantor DKI</small></span><b>021-6344579 ↗</b></a>
+      </div>
+      <p class="emergency-disclaimer">Ketersediaan nomor dan cakupan layanan dapat berbeda menurut daerah. Jika 112 belum aktif di wilayah Anda, hubungi nomor instansi terkait atau BPBD setempat.</p>
+    </section>
+
+    <section class="section-block settings-section" id="pengaturan">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">PENGATURAN PEMANTAUAN</p>
+          <h2>Atur wilayah dan notifikasi</h2>
+          <p class="section-intro">Lokasi digunakan untuk menghitung jarak gempa dan mengambil cuaca. Koordinat disimpan di browser ini.</p>
+        </div>
+      </div>
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3>Lokasi pemantauan</h3>
+          <p id="locationDetail">Jakarta · koordinat awal contoh</p>
+          <div class="settings-actions">
+            <button class="button button-primary" id="settingsLocateBtn" type="button">Gunakan GPS</button>
+            <button class="button button-secondary" id="resetLocationBtn" type="button">Kembali ke Jakarta</button>
+          </div>
+          <label class="field-label" for="provinceFilterSettings">Provinsi untuk filter peringatan BMKG</label>
+          <input id="provinceFilterSettings" type="text" value="DKI Jakarta" placeholder="Contoh: Jawa Barat">
+        </div>
+        <div class="settings-card">
+          <h3>Pemberitahuan</h3>
+          <p>Notifikasi browser dapat muncul saat halaman ini terbuka dan pemantauan sedang berjalan.</p>
+          <div class="settings-actions">
+            <button class="button button-primary" id="enableNotifySettings" type="button">Izinkan notifikasi</button>
+            <button class="button button-secondary" id="testNotifyBtn" type="button">Uji notifikasi</button>
+          </div>
+          <p class="small-note" id="notifyStatus">Izin notifikasi belum diperiksa.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-brand">
+      <span class="brand-mark small-mark">SN</span>
+      <div><strong>SIAGA NUSANTARA</strong><small>Kenali risiko. Siapkan diri.</small></div>
+    </div>
+    <div class="footer-sources">
+      <strong>Sumber data dan informasi</strong>
+      <a href="https://www.bmkg.go.id/" target="_blank" rel="noopener">BMKG</a>
+      <a href="https://www.bnpb.go.id/" target="_blank" rel="noopener">BNPB</a>
+      <a href="https://magma.esdm.go.id/" target="_blank" rel="noopener">MAGMA ESDM</a>
+      <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a>
+    </div>
+    <p class="footer-disclaimer">Proyek edukasi. Bukan sistem peringatan dini resmi dan bukan pengganti kanal peringatan pemerintah.</p>
+    <p class="copyright">© 2026 Siaga Nusantara · Data gempa dan peringatan cuaca bersumber dari BMKG.</p>
+  </footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
